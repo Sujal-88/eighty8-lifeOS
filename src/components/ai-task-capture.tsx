@@ -63,10 +63,15 @@ export function AiTaskCapture({ onSaved }: { onSaved: (task: SavedTask) => void 
     setSaving(true);
     setError("");
     try {
+      const rawNote = text.trim();
+      const firstLine = rawNote.split(/\r?\n/, 1)[0]?.trim() || rawNote;
+      const title = firstLine.length > 240
+        ? firstLine.slice(0, 237).trimEnd() + "..."
+        : firstLine;
       const response = await fetch("/api/tasks", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: text.trim(), description: "", source: "web" }),
+        body: JSON.stringify({ title, description: rawNote, source: "web" }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not save this note.");
