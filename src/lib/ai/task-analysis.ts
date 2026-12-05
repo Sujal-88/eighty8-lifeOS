@@ -36,7 +36,7 @@ export const taskAnalysisSchema = z.object({
 export type TaskAnalysis = z.infer<typeof taskAnalysisSchema>;
 
 export type DimensionOption = {
-  slug: (typeof dimensionSlugs)[number];
+  slug: string;
   name: string;
 };
 
