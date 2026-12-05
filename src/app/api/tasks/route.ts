@@ -6,7 +6,13 @@ import { tasks } from "@/db/schema";
 import { requireSession } from "@/lib/auth";
 
 const validDate = z.string().refine((value) => {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const parts = value.split("-");
+  if (
+    parts.length !== 3 ||
+    parts[0].length !== 4 ||
+    parts[1].length !== 2 ||
+    parts[2].length !== 2
+  ) return false;
   const parsed = new Date(value + "T00:00:00.000Z");
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }, "Expected a valid YYYY-MM-DD date.");
@@ -21,7 +27,7 @@ const createSchema = z.object({
   delayRisk: z.number().int().min(1).max(5).nullable().optional(),
   estimatedMinutes: z.number().int().min(5).max(1440).nullable().optional(),
   energyLevel: z.enum(["low", "medium", "high"]).nullable().optional(),
-  deadline: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  deadline: validDate.nullable().optional(),
   deadlineSource: z.enum(["user_provided", "not_provided"]).optional().default("not_provided"),
   isFixedTime: z.boolean().optional().default(false),
 });
