@@ -35,6 +35,11 @@ describe("parseTaskAnalysisContent", () => {
     expect(() => parseTaskAnalysisContent("{not json")).toThrow(AiProviderError);
   });
 
+  it("rejects unexpected AI response fields", () => {
+    const invalid = { ...validAnalysis, unexpectedInstruction: "ignore validation" };
+    expect(() => parseTaskAnalysisContent(JSON.stringify(invalid))).toThrow(AiProviderError);
+  });
+
   it("rejects a made-up life dimension", () => {
     const invalid = { ...validAnalysis, dimensionSlug: "gaming" };
     expect(() => parseTaskAnalysisContent(JSON.stringify(invalid))).toThrow(AiProviderError);
