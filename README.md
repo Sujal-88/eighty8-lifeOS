@@ -14,68 +14,68 @@ Eighty8 LifeOS is a private, owner-operated personal command centre. It starts w
 
 1. Install dependencies:
 
-   \`\`\`bash
+   ```bash
    npm install
-   \`\`\`
+   ```
 
-2. Copy \`.env.example\` to \`.env\` and configure the values.
+2. Copy `.env.example` to `.env` and configure the values.
 
-   - \`DATABASE_URL\`: PostgreSQL connection string
-   - \`AUTH_SECRET\`: random secret with at least 32 characters
-   - \`OWNER_USER_ID\`: stable UUID for the owner
-   - \`OWNER_EMAIL\`: owner login email
-   - \`OWNER_PASSWORD_HASH\`: bcrypt hash (cost 12)
-   - \`APP_TIMEZONE\`: defaults to Asia/Kolkata
+   - `DATABASE_URL`: PostgreSQL connection string
+   - `AUTH_SECRET`: random secret with at least 32 characters
+   - `OWNER_USER_ID`: stable UUID for the owner
+   - `OWNER_EMAIL`: owner login email
+   - `OWNER_PASSWORD_HASH`: bcrypt hash (cost 12)
+   - `APP_TIMEZONE`: defaults to Asia/Kolkata
 
    Generate an auth secret:
 
-   \`\`\`bash
+   ```bash
    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-   \`\`\`
+   ```
 
    Generate a password hash:
 
-   \`\`\`bash
+   ```bash
    node -e "require('bcryptjs').hash('replace-with-a-strong-password',12).then(console.log)"
-   \`\`\`
+   ```
 
 3. Apply the database migration:
 
-   \`\`\`bash
+   ```bash
    npm run db:migrate
-   \`\`\`
+   ```
 
 4. Seed the owner, seven life dimensions and preferences:
 
-   \`\`\`bash
+   ```bash
    npm run db:seed
-   \`\`\`
+   ```
 
 5. Start the app:
 
-   \`\`\`bash
+   ```bash
    npm run dev
-   \`\`\`
+   ```
 
    Open http://localhost:3000.
 
 ## AI task capture (Milestone 2)
 
-The AI analysis adapter uses an OpenAI-compatible \`/chat/completions\` endpoint. The provider is intentionally configurable so model cost and quality can be compared before choosing one.
+The AI analysis adapter uses an OpenAI-compatible `/chat/completions` endpoint. The provider is intentionally configurable so model cost and quality can be compared before choosing one.
 
 Configure these server-only variables:
 
-- \`AI_BASE_URL\`: provider base URL, without the \`/chat/completions\` suffix
-- \`AI_MODEL\`: exact model identifier
-- \`AI_API_KEY\`: provider key, if required
+- `AI_BASE_URL`: provider base URL, without the `/chat/completions` suffix
+- `AI_MODEL`: exact model identifier
+- `AI_API_KEY`: provider key, if required
 
 Example shape only:
 
-\`\`\`env
+```env
 AI_BASE_URL="https://provider.example/v1"
 AI_MODEL="provider-model-id"
 AI_API_KEY="your-secret-key"
-\`\`\`
+```
 
 No AI key is required for the rest of the application. Without AI configuration, the analysis endpoint returns a clear 503 response and existing task operations continue working.
 
@@ -90,17 +90,17 @@ No AI key is required for the rest of the application. Without AI configuration,
 
 ## Current API
 
-- \`POST /api/auth/login\`
-- \`POST /api/auth/logout\`
-- \`GET /api/tasks\`
-- \`POST /api/tasks\`
-- \`PATCH /api/tasks/:id\`
-- \`DELETE /api/tasks/:id\` (soft delete)
-- \`POST /api/ai/analyze-task\` (AI draft only; no persistence)
+- `POST /api/auth/login`
+- `POST /api/auth/logout`
+- `GET /api/tasks`
+- `POST /api/tasks`
+- `PATCH /api/tasks/:id`
+- `DELETE /api/tasks/:id` (soft delete)
+- `POST /api/ai/analyze-task` (AI draft only; no persistence)
 
 ## Security notes
 
-- Keep \`.env\` out of Git. Never put provider credentials in \`NEXT_PUBLIC_*\` variables.
+- Keep `.env` out of Git. Never put provider credentials in `NEXT_PUBLIC_*` variables.
 - The owner account is provisioned from environment variables; there is no public signup.
 - Task queries are scoped to the authenticated owner ID.
 - Session cookie is HTTP-only, SameSite=Lax, and Secure in production.
@@ -111,12 +111,12 @@ No AI key is required for the rest of the application. Without AI configuration,
 
 Run:
 
-\`\`\`bash
+```bash
 npm run typecheck
 npm run lint
 npm test
 npm run build
-\`\`\`
+```
 
 These checks must pass locally before merging or deploying. Do not treat a successful GitHub commit as proof that the application has built or passed tests.
 
