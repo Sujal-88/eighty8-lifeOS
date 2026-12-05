@@ -8,7 +8,16 @@ import { requireSession } from "@/lib/auth";
 const createSchema = z.object({
   title: z.string().trim().min(1).max(240),
   description: z.string().max(4000).optional().default(""),
-  dimensionId: z.string().uuid().nullable().optional()
+  dimensionId: z.string().uuid().nullable().optional(),
+  importance: z.number().int().min(1).max(5).nullable().optional(),
+  urgency: z.number().int().min(1).max(5).nullable().optional(),
+  goalContribution: z.number().int().min(1).max(5).nullable().optional(),
+  delayRisk: z.number().int().min(1).max(5).nullable().optional(),
+  estimatedMinutes: z.number().int().min(5).max(1440).nullable().optional(),
+  energyLevel: z.enum(["low", "medium", "high"]).nullable().optional(),
+  deadline: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  deadlineSource: z.enum(["user_provided", "not_provided"]).optional().default("not_provided"),
+  isFixedTime: z.boolean().optional().default(false),
 });
 
 export async function GET() {
@@ -25,15 +34,27 @@ export async function POST(request: Request) {
   if (session instanceof NextResponse) return session;
   const body = await request.json().catch(() => null);
   const parsed = createSchema.safeParse(body);
-  if (!parsed.success) return NextResponse.json({ error: "Please provide a task title." }, { status: 400 });
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Please check the task details and try again." }, { status: 400 });
+  }
 
   const [created] = await db.insert(tasks).values({
     userId: session.userId,
     title: parsed.data.title,
     description: parsed.data.description,
     dimensionId: parsed.data.dimensionId ?? null,
+    importance: parsed.data.importance ?? null,
+    urgency: parsed.data.urgency ?? null,
+    goalContribution: parsed.data.goalContribution ?? null,
+    delayRisk: parsed.data.delayRisk ?? null,
+    estimatedMinutes: parsed.data.estimatedMinutes ?? null,
+    energyLevel: parsed.data.energyLevel ?? null,
+    deadline: parsed.data.deadline ?? null,
+    deadlineSource: parsed.data.deadlineSource,
+    isFixedTime: parsed.data.isFixedTime,
     status: "inbox",
-    source: "web"
+    source: "web",
   }).returning();
+
   return NextResponse.json({ task: created }, { status: 201 });
 }
