@@ -31,7 +31,7 @@ export const taskAnalysisSchema = z.object({
   isFixedTime: z.boolean(),
   clarifyingQuestions: z.array(z.string().trim().min(1).max(200)).max(3),
   rationale: z.string().trim().max(500),
-});
+}).strict();
 
 export type TaskAnalysis = z.infer<typeof taskAnalysisSchema>;
 
