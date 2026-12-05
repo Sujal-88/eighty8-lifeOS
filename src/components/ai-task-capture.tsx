@@ -58,6 +58,28 @@ export function AiTaskCapture({ onSaved }: { onSaved: (task: SavedTask) => void 
     }
   }
 
+  async function saveRawNote() {
+    if (text.trim().length < 1) return;
+    setSaving(true);
+    setError("");
+    try {
+      const response = await fetch("/api/tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: text.trim(), description: "", source: "web" }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not save this note.");
+      onSaved(data.task);
+      setText("");
+      setAnalysis(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save this note.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function save() {
     if (!analysis) return;
     setSaving(true);
@@ -115,15 +137,25 @@ export function AiTaskCapture({ onSaved }: { onSaved: (task: SavedTask) => void 
       />
       <div className="flex items-center justify-between border-t border-neutral-100 pt-3">
         <span className="text-xs text-neutral-400">Nothing is saved until you approve it.</span>
-        <button
-          type="button"
-          onClick={analyze}
-          disabled={busy || text.trim().length < 3}
-          className="inline-flex items-center gap-2 rounded-xl bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-30"
-        >
-          {busy ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
-          {busy ? "Analyzing…" : "Analyze note"}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={saveRawNote}
+            disabled={saving || busy || !text.trim()}
+            className="rounded-xl border border-neutral-200 px-3 py-2.5 text-sm text-neutral-600 disabled:opacity-30"
+          >
+            Save raw note
+          </button>
+          <button
+            type="button"
+            onClick={analyze}
+            disabled={busy || saving || text.trim().length < 3}
+            className="inline-flex items-center gap-2 rounded-xl bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-30"
+          >
+            {busy ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
+            {busy ? "Analyzing…" : "Analyze note"}
+          </button>
+        </div>
       </div>
 
       {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
